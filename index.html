@@ -820,7 +820,10 @@ function renderTurtles(){
     /* top badge, placed just outside the track so it never hides a number */
     var topT = T(st.turtles[n-1]);
     var bp = outwardPos(st.pos, 62);
-    out += badge(bp.x, bp.y, label(topT), topT.p, n);
+    var btxt = shortName(label(topT));
+    var bw = badgeWidth(btxt, 17);
+    var bx = clamp(bp.x, bw/2 + 8, 992 - bw/2);
+    out += badge(bx, bp.y, btxt, topT.p, n);
   }
 
   /* raft layout — a small crowd on the raft, no name tags here */
@@ -853,13 +856,28 @@ function renderTurtles(){
   layer.innerHTML = out;
 }
 
+function textW(s, fs){
+  var w = 0;
+  for (var i=0;i<s.length;i++){
+    var c = s.charCodeAt(i);
+    w += (c >= 0x2E80 ? 1.0 : 0.58) * fs;
+  }
+  return w;
+}
+function shortName(s){
+  return s.length > 8 ? s.slice(0,8) + '…' : s;
+}
+function badgeWidth(text, fs){
+  return Math.max(44, textW(text, fs || 17) + 24);
+}
 function badge(x, y, text, colorIdx, count){
   var c = COLORS[colorIdx];
-  var w = Math.max(46, text.length * 10.4 + 26);
+  var fs = 17;
+  var w = badgeWidth(text, fs);
   var s = '';
   s += '<g transform="translate(' + fmt(x) + ',' + fmt(y) + ')" pointer-events="none">';
   s += '<rect x="' + fmt(-w/2) + '" y="-15" width="' + fmt(w) + '" height="30" rx="15" fill="rgba(4,22,32,.9)" stroke="' + c.body + '" stroke-width="2.5"/>';
-  s += '<text y="1" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="900" fill="#ffffff" font-family="system-ui,sans-serif">' + esc(text) + '</text>';
+  s += '<text y="1" text-anchor="middle" dominant-baseline="central" font-size="' + fs + '" font-weight="900" fill="#ffffff" font-family="system-ui,sans-serif">' + esc(text) + '</text>';
   if (count > 1){
     s += '<circle cx="' + fmt(w/2 - 2) + '" cy="-13" r="12" fill="' + c.body + '" stroke="rgba(4,22,32,.9)" stroke-width="2"/>';
     s += '<text x="' + fmt(w/2 - 2) + '" y="-12" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="900" fill="#06222e" font-family="system-ui,sans-serif">' + count + '</text>';
