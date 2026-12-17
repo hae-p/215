@@ -1454,6 +1454,13 @@ document.addEventListener('keydown', function(e){
 S = freshState();
 buildSlots();
 bindSetup();
+
+/* small read/drive handle (used for checking the rules engine) */
+window.__mahe = {
+  s: function(){ return S; },
+  api: { startGame:startGame, rollDie:rollDie, stopAndMove:stopAndMove, doMove:doMove, doBust:doBust,
+         awardEgg:awardEgg, endGame:endGame, lapInfo:lapInfo, render:render, config:cfg }
+};
 if ('ontouchstart' in window){ document.body.addEventListener('touchstart', function(){ sfx.unlock(); }, { once:true }); }
 
 })();
