@@ -107,7 +107,9 @@
 
   /* ============ game layout ============ */
   #gameScreen{height:100vh;height:100dvh;display:flex;gap:10px;padding:10px;padding-top:max(10px, env(safe-area-inset-top))}
-  #boardArea{flex:1 1 auto;min-width:0;min-height:0;display:grid;place-items:center;container-type:size}
+  #boardArea{flex:1 1 auto;min-width:0;min-height:0;display:grid;place-items:center;container-type:size;
+    background:radial-gradient(120% 120% at 50% 46%, #1a89ac 0%, #0e6d90 52%, #064359 100%);
+    border-radius:20px;overflow:hidden}
   #boardWrap{position:relative;width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:100%;max-height:100%}
   #boardSvg{display:block;width:100%;height:100%;overflow:visible}
   #turtleLayer{will-change:transform}
@@ -256,7 +258,7 @@
   /* ============ responsive ============ */
   @media (orientation:portrait){
     #gameScreen{flex-direction:column;padding:8px;gap:8px}
-    #boardArea{flex:0 0 auto;height:56dvh;width:100%;container-type:normal}
+    #boardArea{flex:0 0 auto;height:56dvh;width:100%;container-type:normal;border-radius:16px}
     #boardWrap{width:min(100%,56dvh);height:min(100%,56dvh);margin:0 auto}
     #panel{flex:1 1 auto;width:100%;border-radius:16px;padding:10px}
     .diceBox{gap:8px}
@@ -627,6 +629,11 @@ function buildSlots(){
   for (var k=0;k<=TRACK;k++) SPACES.push(slotPos(k));
 }
 function fmt(n){ return (Math.round(n*10)/10); }
+function outwardPos(k, dist){
+  var p = SPACES[k];
+  var dx = p.x - CX, dy = p.y - CY, l = Math.sqrt(dx*dx + dy*dy) || 1;
+  return { x: p.x + dx/l*dist, y: p.y + dy/l*dist };
+}
 
 function palm(x, y, s, rot){
   s = s || 1; rot = rot || 0;
@@ -670,10 +677,10 @@ function buildBoard(){
   '</defs>';
 
   /* ---------- ocean ---------- */
-  g += '<rect width="1000" height="1000" fill="url(#seaG)"/>';
+  /* the sea itself is painted by #boardArea's CSS so it fills the whole screen area */
 
   /* wave dashes */
-  g += '<g class="wave" opacity=".22" stroke="#bff4ff" stroke-width="3" stroke-linecap="round" fill="none">';
+  g += '<g class="wave" opacity=".13" stroke="#bff4ff" stroke-width="3" stroke-linecap="round" fill="none">';
   for (i=0;i<8;i++){
     var wy = 60 + i*126;
     var segs = '';
@@ -719,10 +726,12 @@ function buildBoard(){
     g += '<circle r="35" fill="url(#spaceG)" stroke="' + (isLap ? '#e8a13a' : '#c9a869') + '" stroke-width="' + (isLap ? 5 : 3) + '"/>';
     g += '<text y="1" text-anchor="middle" dominant-baseline="central" font-size="' + (k >= 10 ? 27 : 30) + '" font-weight="900" fill="#7a5722" font-family="system-ui,sans-serif">' + k + '</text>';
     if (k === 1){
-      g += '<text y="48" text-anchor="middle" font-size="17" font-weight="900" fill="#e8faff" font-family="system-ui,sans-serif">출발</text>';
+      var o1 = outwardPos(1, 66);
+      g += '<text x="' + fmt(o1.x) + '" y="' + fmt(o1.y) + '" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="900" fill="#dff7ff" font-family="system-ui,sans-serif" opacity=".85">출발</text>';
     }
     if (isLap){
-      g += '<text y="52" text-anchor="middle" font-size="15" font-weight="900" fill="#ffe0a3" font-family="system-ui,sans-serif">한 바퀴</text>';
+      var o21 = outwardPos(21, 66);
+      g += '<text x="' + fmt(o21.x) + '" y="' + fmt(o21.y) + '" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="900" fill="#ffe0a3" font-family="system-ui,sans-serif" opacity=".9">한 바퀴</text>';
     }
     g += '</g>';
   }
@@ -730,16 +739,16 @@ function buildBoard(){
   /* ---------- raft (space 0) ---------- */
   p = SPACES[0];
   g += '<g transform="translate(' + fmt(p.x) + ',' + fmt(p.y) + ')">';
-  g += '<ellipse cx="0" cy="16" rx="104" ry="26" fill="rgba(2,20,30,.28)"/>';
+  g += '<ellipse cx="0" cy="20" rx="112" ry="30" fill="rgba(2,20,30,.28)"/>';
   /* logs */
-  g += '<rect x="-96" y="-14" width="192" height="40" rx="16" fill="#b1793f" stroke="#8a5a28" stroke-width="3"/>';
-  for (i=0;i<5;i++){
-    g += '<line x1="' + (-80 + i*40) + '" y1="-10" x2="' + (-80 + i*40) + '" y2="22" stroke="#8a5a28" stroke-width="2.5" opacity=".55"/>';
+  g += '<rect x="-104" y="-24" width="208" height="58" rx="18" fill="#b1793f" stroke="#8a5a28" stroke-width="3"/>';
+  for (i=0;i<6;i++){
+    g += '<line x1="' + (-86 + i*34) + '" y1="-20" x2="' + (-86 + i*34) + '" y2="30" stroke="#8a5a28" stroke-width="2.5" opacity=".5"/>';
   }
-  g += '<rect x="-96" y="-14" width="192" height="13" rx="7" fill="#c98f52" opacity=".85"/>';
+  g += '<rect x="-104" y="-24" width="208" height="15" rx="8" fill="#c98f52" opacity=".85"/>';
   /* rope */
-  g += '<ellipse cx="0" cy="13" rx="95" ry="17" fill="none" stroke="#e8d6a8" stroke-width="3" stroke-dasharray="9 7"/>';
-  g += '<text y="100" text-anchor="middle" font-size="19" font-weight="900" fill="#ffe9c4" font-family="system-ui,sans-serif">0 · 뗏목</text>';
+  g += '<ellipse cx="0" cy="17" rx="103" ry="21" fill="none" stroke="#e8d6a8" stroke-width="3" stroke-dasharray="9 7"/>';
+  g += '<text y="118" text-anchor="middle" font-size="20" font-weight="900" fill="#ffe9c4" font-family="system-ui,sans-serif">0 · 뗏목</text>';
   g += '</g>';
 
   /* turtle layer */
@@ -812,18 +821,30 @@ function renderTurtles(){
     out += badge(p.x, topY, label(topT), topT.p, n);
   }
 
-  /* raft layout */
+  /* raft layout — a small crowd on the raft, no name tags here */
   if (raftIds.length){
     var rp = SPACES[0];
     var rn = raftIds.length;
-    var rs = rn > 4 ? 23 : 29;
-    for (j=0;j<rn;j++){
-      var rt = T(raftIds[j]);
-      var rx = rp.x + (j - (rn-1)/2) * rs;
-      var ry = rp.y + 2;
-      var sc = rn > 5 ? .72 : (rn > 3 ? .82 : .95);
+    var rows = rn <= 4 ? 1 : 2;
+    var perRow = Math.ceil(rn/rows);
+    var sp = Math.min(46, 182/Math.max(1,perRow));
+    var sc = rn <= 3 ? .78 : (rn <= 5 ? .68 : .6);
+    var order = [];
+    for (j=0;j<rn;j++) order.push(j);
+    /* draw the back row first so the front row overlaps it */
+    order.sort(function(a,b){ return Math.floor(b/perRow) - Math.floor(a/perRow); });
+    for (var oi=0; oi<order.length; oi++){
+      var oi2 = order[oi];
+      var rowIdx = Math.floor(oi2/perRow);
+      var colIdx = oi2 % perRow;
+      var inRow = Math.min(perRow, rn - rowIdx*perRow);
+      var rx = rp.x + (colIdx - (inRow-1)/2) * sp;
+      var ry = rp.y + (rows === 1 ? 4 : (rowIdx === 0 ? -14 : 16));
+      var rt = T(raftIds[oi2]);
       out += '<g transform="translate(' + fmt(rx) + ',' + fmt(ry) + ') scale(' + sc + ') rotate(180)">' + turtleBody(rt.p, true) + '</g>';
-      out += badge(rx, ry + 44, label(rt), rt.p, 1);
+      if (raftIds[oi2] === S.activeId){
+        out += '<circle cx="' + fmt(rx) + '" cy="' + fmt(ry) + '" r="' + fmt(24*sc+4) + '" fill="none" stroke="#fff2b8" stroke-width="3" opacity=".9"/>';
+      }
     }
   }
 
