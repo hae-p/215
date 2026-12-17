@@ -727,12 +727,12 @@ function buildBoard(){
     g += '<circle r="35" fill="url(#spaceG)" stroke="' + (isLap ? '#e8a13a' : '#c9a869') + '" stroke-width="' + (isLap ? 5 : 3) + '"/>';
     g += '<text y="1" text-anchor="middle" dominant-baseline="central" font-size="' + (k >= 10 ? 27 : 30) + '" font-weight="900" fill="#7a5722" font-family="system-ui,sans-serif">' + k + '</text>';
     if (k === 1){
-      var o1 = outwardPos(1, 66);
-      g += '<text x="' + fmt(o1.x) + '" y="' + fmt(o1.y) + '" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="900" fill="#dff7ff" font-family="system-ui,sans-serif" opacity=".85">출발</text>';
+      var o1 = outwardPos(1, -54);
+      g += '<text x="' + fmt(o1.x) + '" y="' + fmt(o1.y) + '" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="900" fill="#dff7ff" font-family="system-ui,sans-serif" opacity=".8">출발</text>';
     }
     if (isLap){
-      var o21 = outwardPos(21, 66);
-      g += '<text x="' + fmt(o21.x) + '" y="' + fmt(o21.y) + '" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="900" fill="#ffe0a3" font-family="system-ui,sans-serif" opacity=".9">한 바퀴</text>';
+      var o21 = outwardPos(21, -54);
+      g += '<text x="' + fmt(o21.x) + '" y="' + fmt(o21.y) + '" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="900" fill="#ffe0a3" font-family="system-ui,sans-serif" opacity=".85">한 바퀴</text>';
     }
     g += '</g>';
   }
@@ -817,10 +817,10 @@ function renderTurtles(){
         out += '<circle cx="' + fmt(p.x) + '" cy="' + fmt(y) + '" r="' + fmt(24*tsc+2) + '" fill="none" stroke="#fff2b8" stroke-width="2.6" opacity=".85"/>';
       }
     }
-    /* top badge */
+    /* top badge, placed just outside the track so it never hides a number */
     var topT = T(st.turtles[n-1]);
-    var topY = p.y - (n-1)*gap - 30 - 16*tsc;
-    out += badge(p.x, topY, label(topT), topT.p, n);
+    var bp = outwardPos(st.pos, 62);
+    out += badge(bp.x, bp.y, label(topT), topT.p, n);
   }
 
   /* raft layout — a small crowd on the raft, no name tags here */
