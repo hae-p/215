@@ -637,16 +637,17 @@ function outwardPos(k, dist){
 
 function palm(x, y, s, rot){
   s = s || 1; rot = rot || 0;
-  var fronds = '';
-  for (var i=0;i<5;i++){
-    var a = -90 + i*72 + 18;
-    fronds += '<ellipse cx="0" cy="-34" rx="9" ry="27" fill="#2f9e63" transform="rotate(' + a + ')" opacity="' + (0.75 + i*0.03) + '"/>';
+  var crown = '';
+  var cols = ['#2f9e63','#3cb873','#2a8f58'];
+  for (var i=0;i<6;i++){
+    crown += '<path d="M0 -36 C 3 -52 12 -61 23 -58 C 13 -54 5 -45 0 -36 Z" fill="' + cols[i%3] + '" transform="rotate(' + (-75 + i*30) + ' 0 -36)"/>';
   }
   return '<g transform="translate(' + fmt(x) + ',' + fmt(y) + ') scale(' + s + ') rotate(' + rot + ')">' +
-    '<ellipse cx="2" cy="4" rx="16" ry="6" fill="rgba(0,0,0,.18)"/>' +
-    '<path d="M-5 4 Q-9 -12 0 -34 Q9 -12 5 4 Z" fill="#a9743d" stroke="#82562a" stroke-width="1.5"/>' +
-    fronds +
-    '<circle cx="0" cy="-32" r="4" fill="#c98f4f"/></g>';
+    '<ellipse cx="2" cy="6" rx="15" ry="5" fill="rgba(0,0,0,.16)"/>' +
+    '<path d="M-4 6 Q-9 -12 0 -36 Q7 -12 4 6 Z" fill="#a9743d" stroke="#82562a" stroke-width="1.4"/>' +
+    crown +
+    '<circle cx="-5" cy="-31" r="3.2" fill="#a9672280"/><circle cx="4" cy="-30" r="3" fill="#c98f4f"/>' +
+    '</g>';
 }
 
 function buildBoard(){
@@ -803,21 +804,22 @@ function renderTurtles(){
     if (st.pos === 0) continue;
     var p = SPACES[st.pos];
     var n = st.turtles.length;
-    var gap = n <= 2 ? 19 : (n <= 4 ? 16 : 13);
+    var gap = n <= 2 ? 21 : (n <= 3 ? 19 : 16);
+    var tsc = n <= 1 ? 1 : (n === 2 ? .92 : (n === 3 ? .84 : .76));
     var i2;
     for (i2=0; i2<n; i2++){
       var tid = st.turtles[i2];
       var t = T(tid);
       var y = p.y - i2*gap;
       var isAct = (tid === S.activeId);
-      out += '<g transform="translate(' + fmt(p.x) + ',' + fmt(y) + ') rotate(' + fmt(p.a) + ')">' + turtleBody(t.p, true) + '</g>';
+      out += '<g transform="translate(' + fmt(p.x) + ',' + fmt(y) + ') rotate(' + fmt(p.a) + ') scale(' + tsc + ')">' + turtleBody(t.p, true) + '</g>';
       if (isAct && n > 1){
-        out += '<circle cx="' + fmt(p.x) + '" cy="' + fmt(y) + '" r="24" fill="none" stroke="#fff2b8" stroke-width="2.6" opacity=".85"/>';
+        out += '<circle cx="' + fmt(p.x) + '" cy="' + fmt(y) + '" r="' + fmt(24*tsc+2) + '" fill="none" stroke="#fff2b8" stroke-width="2.6" opacity=".85"/>';
       }
     }
     /* top badge */
     var topT = T(st.turtles[n-1]);
-    var topY = p.y - (n-1)*gap - 44;
+    var topY = p.y - (n-1)*gap - 30 - 16*tsc;
     out += badge(p.x, topY, label(topT), topT.p, n);
   }
 
