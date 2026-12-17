@@ -1144,7 +1144,8 @@ function advanceTurn(){
   if (S.ended) return;
   S.turnPtr++;
   if (S.turnPtr >= S.order.length){ S.turnPtr = 0; S.round++; }
-  setTimeout(function(){ startTurn(); }, 260);
+  var ep = EPOCH;
+  setTimeout(function(){ if (EPOCH !== ep) return; startTurn(); }, 260);
 }
 
 /* ---------------- AI ---------------- */
@@ -1173,9 +1174,11 @@ function maybeAI(){
   var owner = aiOwner(dm);
   if (!owner || !owner.isAI) return;
   S.busy = true;
+  var ep = EPOCH, id = S.activeId;
   render();
   setTimeout(function(){
-    if (S.ended){ S.busy = false; return; }
+    if (EPOCH !== ep) return;              /* a new game took over */
+    if (S.ended || S.activeId !== id) return;
     S.busy = false;
     var choice = aiChoose();
     if (choice === 'roll') rollDie(); else stopAndMove();
